@@ -2,10 +2,12 @@
 
 import os
 from abc import ABC, abstractmethod
+from dotenv import load_dotenv
 
 from openai import OpenAI
 import google.generativeai as genai
 
+load_dotenv()
 from app.config import get_settings
 
 
@@ -58,18 +60,20 @@ class GeminiEmbedding(EmbeddingProvider):
 
     def embed(self, text: str) -> list[float]:
         """Embed single text."""
+        model = f"models/{self.model}" if not self.model.startswith("models/") else self.model
         result = genai.embed_content(
-            model=self.model,
+            model=model,
             content=text,
         )
         return result['embedding']
 
     def embed_batch(self, texts: list[str]) -> list[list[float]]:
         """Embed multiple texts."""
+        model = f"models/{self.model}" if not self.model.startswith("models/") else self.model
         embeddings = []
         for text in texts:
             result = genai.embed_content(
-                model=self.model,
+                model=model,
                 content=text,
             )
             embeddings.append(result['embedding'])

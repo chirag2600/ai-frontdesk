@@ -1,6 +1,10 @@
 """Ingestion CLI: load content from files, chunk, embed, and store in vector DB."""
 
 import argparse
+from dotenv import load_dotenv
+
+load_dotenv()
+
 from app.ingestion import ingest_client as ingest_impl
 
 

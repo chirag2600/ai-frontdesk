@@ -130,9 +130,18 @@ class RAGAgent:
         # Add current user message
         messages.append(HumanMessage(content=user_message))
 
-        # Get response from LLM
+        # Get response from LLM (normalize roles)
+        normalized_messages = []
+        for m in messages:
+            role = m.type
+            if role == "human":
+                role = "user"
+            elif role == "ai":
+                role = "assistant"
+            normalized_messages.append({"role": role, "content": m.content})
+
         response = self.llm.chat_completion(
-            [{"role": m.type, "content": m.content} for m in messages],
+            normalized_messages,
             temperature=0.7,
             max_tokens=1000,
         )
@@ -177,9 +186,19 @@ class RAGAgent:
 
         messages.append(HumanMessage(content=user_message))
 
+        # Normalize roles for LLM
+        normalized_messages = []
+        for m in messages:
+            role = m.type
+            if role == "human":
+                role = "user"
+            elif role == "ai":
+                role = "assistant"
+            normalized_messages.append({"role": role, "content": m.content})
+
         full_response = ""
         async for chunk in self.llm.chat_completion_stream(
-            [{"role": m.type, "content": m.content} for m in messages],
+            normalized_messages,
             temperature=0.7,
             max_tokens=1000,
         ):

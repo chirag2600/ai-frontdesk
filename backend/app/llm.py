@@ -85,8 +85,6 @@ class OpenAIProvider(LLMProvider):
                 full_text += text
                 yield text
 
-        return full_text
-
 
 class GeminiProvider(LLMProvider):
     """Google Gemini models."""
@@ -104,8 +102,32 @@ class GeminiProvider(LLMProvider):
         max_tokens: int = 1000
     ) -> dict:
         """Gemini chat completion."""
+        # Convert messages to Gemini format: [{"role": "user/model", "parts": [{"text": "..."}]}]
+        gemini_messages = []
+        system_text = ""
+
+        for msg in messages:
+            if msg["role"] == "system":
+                system_text = msg["content"]
+                continue
+            # Convert role: human->user, assistant->model
+            role = msg["role"]
+            if role == "assistant":
+                role = "model"
+            elif role == "human":
+                role = "user"
+            content = msg["content"]
+            # Prepend system message to first user message
+            if role == "user" and system_text:
+                content = system_text + "\n\n" + content
+                system_text = ""
+            gemini_messages.append({
+                "role": role,
+                "parts": [{"text": content}]
+            })
+
         response = self.model.generate_content(
-            messages,
+            gemini_messages,
             generation_config=genai.types.GenerationConfig(
                 temperature=temperature,
                 max_output_tokens=max_tokens,
@@ -129,8 +151,29 @@ class GeminiProvider(LLMProvider):
         """Gemini streaming chat completion."""
         full_text = ""
 
+        # Convert messages to Gemini format
+        gemini_messages = []
+        system_text = ""
+        for msg in messages:
+            if msg["role"] == "system":
+                system_text = msg["content"]
+                continue
+            role = msg["role"]
+            if role == "assistant":
+                role = "model"
+            elif role == "human":
+                role = "user"
+            content = msg["content"]
+            if role == "user" and system_text:
+                content = system_text + "\n\n" + content
+                system_text = ""
+            gemini_messages.append({
+                "role": role,
+                "parts": [{"text": content}]
+            })
+
         response = self.model.generate_content(
-            messages,
+            gemini_messages,
             generation_config=genai.types.GenerationConfig(
                 temperature=temperature,
                 max_output_tokens=max_tokens,
@@ -142,8 +185,6 @@ class GeminiProvider(LLMProvider):
             if chunk.text:
                 full_text += chunk.text
                 yield chunk.text
-
-        return full_text
 
 
 def get_llm_provider() -> LLMProvider:

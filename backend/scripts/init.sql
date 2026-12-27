@@ -9,13 +9,14 @@ CREATE TABLE IF NOT EXISTS chunks (
     source_url VARCHAR(2048),
     title VARCHAR(255),
     chunk_text TEXT NOT NULL,
-    embedding vector(1536),
+    embedding vector(3072),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uk_chunks_client_url UNIQUE (client_id, source_url, chunk_text)
 );
 
 CREATE INDEX idx_chunks_client_id ON chunks(client_id);
-CREATE INDEX idx_chunks_embedding ON chunks USING ivfflat (embedding vector_cosine_ops);
+-- Note: Gemini embeddings are 3072 dims, which exceeds ivfflat/hnsw limits (2000)
+-- Using plain vector search for now; in production use 1536 dims (OpenAI) or halfvec quantization
 
 -- Conversations table (session history)
 CREATE TABLE IF NOT EXISTS conversations (
