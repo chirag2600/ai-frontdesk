@@ -22,4 +22,5 @@ gspread==5.12.0
 requests==2.31.0
 aiofiles==23.2.1
 aiostream==0.4.5
+httpx==0.25.2
 ruff==0.1.8

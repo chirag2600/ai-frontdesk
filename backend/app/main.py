@@ -11,6 +11,7 @@ from app.config import get_settings, load_client_config
 from app.models import ChatRequest
 from app.agent import get_agent
 from app.safety import get_rate_limiter, SafetyChecker
+from app.api.routes import router as admin_router
 
 
 @asynccontextmanager
@@ -40,6 +41,9 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+
+    # Include admin routes
+    app.include_router(admin_router)
 
     @app.get("/health")
     async def health_check():

@@ -61,3 +61,19 @@ CREATE TABLE IF NOT EXISTS usage_logs (
 
 CREATE INDEX idx_usage_logs_client_id ON usage_logs(client_id);
 CREATE INDEX idx_usage_logs_created_at ON usage_logs(created_at);
+
+-- Dead-letter table for failed webhook sends
+CREATE TABLE IF NOT EXISTS webhook_dead_letter (
+    id SERIAL PRIMARY KEY,
+    client_id VARCHAR(255) NOT NULL,
+    lead_id INT REFERENCES leads(id),
+    webhook_url VARCHAR(2048),
+    payload JSONB,
+    error_message TEXT,
+    retry_count INT DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_retry_at TIMESTAMP
+);
+
+CREATE INDEX idx_dead_letter_client_id ON webhook_dead_letter(client_id);
+CREATE INDEX idx_dead_letter_retry_count ON webhook_dead_letter(retry_count);

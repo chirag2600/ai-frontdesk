@@ -2,13 +2,16 @@
 
 import json
 import re
+import asyncio
 from datetime import datetime
+from typing import Optional
 from langgraph.graph import Graph
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 
 from app.llm import get_llm_provider
 from app.vector_store import get_vector_store
 from app.config import load_client_config
+from app.lead import LeadValidator, get_lead_automation
 
 
 SYSTEM_PROMPT = """You are a helpful assistant for a local service business.
@@ -38,6 +41,14 @@ When you detect buying intent (booking, pricing inquiry, availability check), na
 Always be clear when collecting lead information, and ask permission before saving.
 """
 
+BUYING_INTENT_KEYWORDS = [
+    "book", "booking", "schedule", "scheduling",
+    "price", "pricing", "cost", "how much",
+    "available", "availability", "when",
+    "need cleaning", "want cleaning", "looking for",
+    "appointment", "reserve", "confirm",
+]
+
 
 class RAGAgent:
     """Agent for RAG with tool calling."""
@@ -49,6 +60,13 @@ class RAGAgent:
         self.vector_store = get_vector_store()
         self.config = load_client_config(client_id)
         self.conversation_history = []
+        self.lead_automation = get_lead_automation(client_id)
+        self.lead_data = {}
+
+    def detect_buying_intent(self, text: str) -> bool:
+        """Detect if message shows buying intent."""
+        lower_text = text.lower()
+        return any(keyword in lower_text for keyword in BUYING_INTENT_KEYWORDS)
 
     def load_history(self):
         """Load conversation history from DB."""
