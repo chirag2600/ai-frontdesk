@@ -1,19 +1,23 @@
 """FastAPI application setup."""
 
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import json
 
-from app.config import get_settings
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+
+from app.config import get_settings, load_client_config
+from app.models import ChatRequest
+from app.agent import get_agent
+from app.safety import get_rate_limiter, SafetyChecker
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """App startup and shutdown."""
-    # Startup
     print("Starting AI Front Desk backend...")
     yield
-    # Shutdown
     print("Shutting down...")
 
 
@@ -28,16 +32,15 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    # CORS middleware (will be refined per client config)
+    # CORS middleware
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],  # TODO: Restrict per client
+        allow_origins=["*"],
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
     )
 
-    # Routes (to be implemented in Phase 2)
     @app.get("/health")
     async def health_check():
         """Health check endpoint."""
@@ -46,20 +49,77 @@ def create_app() -> FastAPI:
     @app.get("/widget-config/{client_id}")
     async def widget_config(client_id: str):
         """Get widget config for client."""
-        # TODO: Implement in Phase 2
-        return {"message": "TODO: Load from config.yaml"}
+        try:
+            config = load_client_config(client_id)
+            return {
+                "business_name": config.get("business_name"),
+                "greeting": config.get("greeting"),
+                "tone": config.get("tone"),
+                "brand_colors": config.get("brand_colors", {}),
+                "logo_url": config.get("logo_url"),
+                "booking_url": config.get("booking_url"),
+                "fallback_contact": config.get("fallback_contact"),
+            }
+        except Exception as e:
+            return {"error": str(e)}, 404
 
     @app.post("/chat")
-    async def chat(request):
-        """Chat endpoint (SSE)."""
-        # TODO: Implement in Phase 2
-        pass
+    async def chat(request: Request):
+        """Chat endpoint (SSE streaming)."""
+        try:
+            body = await request.json()
+            chat_req = ChatRequest(**body)
+
+            # Validate input
+            safe, msg = SafetyChecker.validate_input(chat_req.message)
+            if not safe:
+                return {"error": msg}, 400
+
+            # Rate limit checks
+            limiter = get_rate_limiter()
+            client_ip = request.client.host if request.client else "unknown"
+
+            ip_ok, ip_msg = limiter.check_ip_limit(client_ip)
+            if not ip_ok:
+                return {"error": ip_msg}, 429
+
+            session_ok, session_msg = limiter.check_session_limit(chat_req.session_id)
+            if not session_ok:
+                return {"error": session_msg}, 429
+
+            # Get agent and chat
+            agent = get_agent(chat_req.client_id, chat_req.session_id)
+
+            async def generate():
+                """Stream response as SSE."""
+                try:
+                    response_text = ""
+                    citations = []
+
+                    async for chunk in agent.chat_stream(chat_req.message):
+                        if chunk.startswith("\n\n📎 Sources:"):
+                            # Last chunk contains citations
+                            json_str = chunk.replace("\n\n📎 Sources: ", "")
+                            citations = json.loads(json_str)
+                        else:
+                            response_text += chunk
+                            yield f"data: {json.dumps({'text': chunk})}\n\n"
+
+                    # Send citations
+                    yield f"data: {json.dumps({'citations': citations})}\n\n"
+                    yield "data: [DONE]\n\n"
+                except Exception as e:
+                    yield f"data: {json.dumps({'error': str(e)})}\n\n"
+
+            return StreamingResponse(generate(), media_type="text/event-stream")
+
+        except Exception as e:
+            return {"error": str(e)}, 400
 
     @app.get("/admin")
     async def admin_dashboard():
         """Admin dashboard."""
-        # TODO: Implement in Phase 5
-        pass
+        return {"message": "TODO: Implement in Phase 5"}
 
     return app
 
