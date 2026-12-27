@@ -1,0 +1,42 @@
+business_name: SparkleNest Cleaning
+greeting: "Hi there! 👋 I'm SparkleNest's assistant. How can I help with your cleaning needs?"
+tone: friendly, professional, approachable
+brand_colors:
+  primary: "#2563eb"
+  secondary: "#10b981"
+  text: "#1f2937"
+  background: "#ffffff"
+  border: "#e5e7eb"
+logo_url: https://images.unsplash.com/photo-1584622181563-430f63602d4b?w=200
+business_hours:
+  timezone: "America/Chicago"
+  monday: "09:00-18:00"
+  tuesday: "09:00-18:00"
+  wednesday: "09:00-18:00"
+  thursday: "09:00-18:00"
+  friday: "09:00-18:00"
+  saturday: "10:00-16:00"
+  sunday: closed
+booking_url: https://cal.com/sparklenest
+lead_fields:
+  required:
+    - name
+    - contact
+    - service
+    - area
+  optional:
+    - preferred_time
+    - notes
+webhook_url: https://your-n8n-instance.com/webhook/sparklenest-leads
+webhook_secret: your-shared-secret-key
+google_sheet_id: "1ABC...xyz"  # Placeholder
+allowed_origins:
+  - https://sparklenest.local
+  - https://sparklenest-demo.vercel.app
+  - http://localhost:3000
+  - http://localhost:3001
+language: en
+fallback_contact: "(512) 555-0123"
+max_messages_per_session: 50
+chunk_size: 500
+chunk_overlap: 50
