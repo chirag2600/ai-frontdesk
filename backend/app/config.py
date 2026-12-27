@@ -10,7 +10,7 @@ from pydantic_settings import BaseSettings
 class Settings(BaseSettings):
     """Global app settings from environment."""
 
-    llm_provider: str = "openai"
+    llm_provider: str = "gemini"  # Default: FREE Gemini (60 req/min)
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     openai_embedding_model: str = "text-embedding-3-small"

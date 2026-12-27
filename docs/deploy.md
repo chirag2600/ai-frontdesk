@@ -140,6 +140,20 @@ Scale up:
 2. Vercel: Deployments → Redeploy
 3. Database: Supabase Backups → Restore
 
+## LLM Setup
+
+**Use Google Gemini (FREE - Recommended)**:
+1. Get key: https://ai.google.dev
+2. Add to env: `GOOGLE_API_KEY=...`
+3. Set: `LLM_PROVIDER=gemini`
+4. Limit: 60 requests/minute (perfect for most businesses)
+
+**Upgrade to OpenAI (Optional - Paid)**:
+- Get key: https://platform.openai.com/api/keys
+- Add to env: `OPENAI_API_KEY=...`
+- Set: `LLM_PROVIDER=openai`
+- Cost: ~$5–10/month for 1,000 chats
+
 ## Troubleshooting
 
 **Widget shows 404:**
@@ -149,6 +163,7 @@ Scale up:
 **Chat returns errors:**
 - Check API_URL and client_id in widget config
 - Check backend logs: `Render > Logs`
+- Check LLM_PROVIDER is set (default: gemini)
 
 **No leads in Sheets:**
 - Verify GOOGLE_SHEETS_KEY and SPARKLENEST_SHEET_ID

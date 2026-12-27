@@ -17,7 +17,7 @@ A production-quality RAG-powered chat widget for local service businesses. Answe
 ## Tech Stack
 
 - **Backend**: Python 3.12, FastAPI, LangGraph (agentic RAG)
-- **LLM**: Provider-agnostic (OpenAI or Google Gemini, switchable via env var)
+- **LLM**: Provider-agnostic (default: **Google Gemini FREE**, also supports OpenAI)
 - **Vector DB**: Postgres + pgvector (Supabase free tier in prod, Docker locally)
 - **Widget**: React 18, TypeScript, Vite (~150 KB gzipped, Shadow DOM isolated)
 - **Demo Site**: Next.js App Router + Tailwind
@@ -35,7 +35,8 @@ cd ai-front-desk
 
 # 2. Copy env
 cp .env.example .env
-# Edit .env with your OpenAI key (or Gemini)
+# Edit .env with your Google Gemini key (FREE!)
+# Get key: https://ai.google.dev → Get API Key
 
 # 3. Start Postgres + pgvector
 docker compose up -d
@@ -205,11 +206,12 @@ Target: 90%+ on all metrics.
 See [deploy.md](docs/deploy.md) for detailed steps.
 
 **Cost estimate** (1,000 chats/month):
-- LLM calls: ~$5–$10 (OpenAI gpt-4o-mini)
+- LLM calls: **$0** (Google Gemini FREE tier, 60 req/min)
 - Database: Free tier (Supabase)
 - Backend: ~$5–$10 (Render hobby plan + overages)
 - Widget + Web: Free tier (Vercel)
-- **Total: ~$15–$20/month**
+- **Total: ~$5–$10/month** (or $0 fully local with Ollama)
+- Upgrade to OpenAI later: +$5–$10/month for unlimited speed
 
 ## Docs
 

@@ -18,8 +18,9 @@ cd ai-frontdesk
 cp .env.example .env
 
 # 3. Set your API keys in .env
-# LLM_PROVIDER=openai
-# OPENAI_API_KEY=sk-...
+# Get FREE Google Gemini key: https://ai.google.dev
+# LLM_PROVIDER=gemini
+# GOOGLE_API_KEY=AIzaSy...
 
 # 4. Start services
 docker compose up -d
@@ -300,8 +301,9 @@ Key variables in `.env`:
 
 | Variable | Default | Usage |
 |----------|---------|-------|
-| `LLM_PROVIDER` | openai | LLM to use (openai, gemini) |
-| `OPENAI_API_KEY` | - | OpenAI API key |
+| `LLM_PROVIDER` | gemini | LLM to use (gemini, openai) |
+| `GOOGLE_API_KEY` | - | Google Gemini API key (FREE, 60 req/min) |
+| `OPENAI_API_KEY` | - | OpenAI API key (optional, paid) |
 | `DATABASE_URL` | localhost:5432 | Postgres connection |
 | `ADMIN_USERNAME` | admin | Admin dashboard auth |
 | `ADMIN_PASSWORD` | changeme | Admin dashboard auth |

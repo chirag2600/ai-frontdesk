@@ -3,10 +3,14 @@
 ## LLM & Embeddings
 
 **Decision**: Provider-agnostic interface with environment variable switching.
-- **Default**: OpenAI (gpt-4o-mini for chat, text-embedding-3-small for embeddings)
-- **Alternative**: Google Gemini (gemini-1.5-flash, text-embedding-004)
-- **Implementation**: `app/llm.py` with factory pattern; env var `LLM_PROVIDER=openai|gemini`
-- **Why**: Keeps costs low by default, flexibility for demos/trials, easy to extend
+- **Default**: Google Gemini (gemini-1.5-flash, text-embedding-004) - **FREE tier**
+  - Limit: 60 requests/minute, 1,500/day (perfect for learning & demos)
+  - Cost: $0
+- **Alternative**: OpenAI (gpt-4o-mini for chat, text-embedding-3-small) - Paid
+  - Cost: ~$5–10/month for 1,000 chats
+  - No limits, faster responses
+- **Implementation**: `app/llm.py` with factory pattern; env var `LLM_PROVIDER=gemini|openai`
+- **Why**: Start free with Gemini, upgrade to OpenAI later when needed for production
 
 ## Vector Store
 

@@ -9,6 +9,8 @@ cp clients/sparklenest/config.yaml clients/newclient/config.yaml
 
 ## Step 2: Edit config.yaml (5 min)
 
+**First, get your FREE Google Gemini key**: https://ai.google.dev → Get API Key
+
 ```yaml
 business_name: "Your Business Name"
 greeting: "Hi! 👋 I'm your assistant. How can I help?"
