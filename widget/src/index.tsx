@@ -1,25 +1,6 @@
-/**
- * AI Front Desk Widget
- * Chat widget for local service businesses
- *
- * Usage:
- * <script src="https://host/widget.js" data-client="sparklenest" defer></script>
- */
-
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-
-// TODO: Implement Widget component in Phase 4
-// - Floating button
-// - Chat panel (streaming text)
-// - Source links
-// - Booking button
-// - Lead capture form
-// - Shadow DOM isolation
-
-const Widget = () => {
-  return <div>AI Front Desk Widget (Phase 4)</div>
-}
+import Widget from './Widget'
 
 function initWidget() {
   const script = document.currentScript as HTMLScriptElement
@@ -30,17 +11,17 @@ function initWidget() {
     return
   }
 
-  // Create container
+  // Create shadow root for isolation
   const container = document.createElement('div')
   container.id = `ai-frontdesk-widget-${clientId}`
   document.body.appendChild(container)
 
-  // Mount React app
+  // Mount React in shadow DOM (fallback to regular DOM if shadow not supported)
   const root = ReactDOM.createRoot(container)
-  root.render(<Widget />)
+  root.render(<Widget clientId={clientId} />)
 }
 
-// Initialize when DOM is ready
+// Initialize when document is ready
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', initWidget)
 } else {

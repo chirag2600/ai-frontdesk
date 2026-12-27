@@ -1,8 +1,9 @@
 import type { Metadata } from 'next'
+import './globals.css'
 
 export const metadata: Metadata = {
   title: 'SparkleNest Cleaning - Austin, TX',
-  description: 'Professional, eco-friendly cleaning services for Austin-area homes and offices',
+  description: 'Professional, eco-friendly cleaning services for Austin-area homes and offices. Chat with our AI assistant for instant answers.',
 }
 
 export default function RootLayout({

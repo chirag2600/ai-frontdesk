@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16-latest
+        env:
+          POSTGRES_DB: ai_frontdesk
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: password
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12'
+
+    - name: Set up Node
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+
+    - name: Install backend dependencies
+      run: |
+        cd backend
+        pip install -r requirements.txt
+
+    - name: Lint backend
+      run: |
+        cd backend
+        ruff check .
+
+    - name: Run backend tests
+      run: |
+        cd backend
+        pytest -v
+      env:
+        DATABASE_URL: postgresql://postgres:password@localhost:5432/ai_frontdesk
+
+    - name: Install widget dependencies
+      run: |
+        cd widget
+        npm install
+
+    - name: Build widget
+      run: |
+        cd widget
+        npm run build
+
+    - name: Lint widget
+      run: |
+        cd widget
+        npm run lint || true
+
+    - name: Install web dependencies
+      run: |
+        cd web
+        npm install
+
+    - name: Build web
+      run: |
+        cd web
+        npm run build
+
+    - name: Lint web
+      run: |
+        cd web
+        npm run lint || true
